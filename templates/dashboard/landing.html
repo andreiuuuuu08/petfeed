@@ -1,0 +1,61 @@
+﻿{% extends "base.html" %}
+
+{% block title %}PetFeed | Smart Feeding Control{% endblock %}
+{% block body_class %}public-page{% endblock %}
+
+{% block layout %}
+<div class="public-layout">
+    <section class="landing-pro-grid">
+        <article class="landing-pro-hero panel">
+            <p class="public-kicker">Smart Feeding Platform</p>
+            <h1>Pet feeding management built for reliability.</h1>
+            <p>
+                PetFeed combines schedule automation, device monitoring, alerts, and AI-assisted planning
+                so daily feeding stays accurate and consistent.
+            </p>
+            <div class="actions">
+                <a href="{% url 'register' %}" class="btn">Create Account</a>
+                <a href="{% url 'login' %}" class="btn btn--ghost">Login</a>
+            </div>
+        </article>
+
+        <article class="landing-pro-side panel">
+            <h3>Core Modules</h3>
+            <div class="card-list">
+                <div class="list-item">
+                    <strong>Pet Profiles</strong>
+                    <p class="muted">Store avatar, breed, age, and weight for accurate recommendations.</p>
+                </div>
+                <div class="list-item">
+                    <strong>Schedule Tracking</strong>
+                    <p class="muted">Create timed schedules and monitor upcoming run windows.</p>
+                </div>
+                <div class="list-item">
+                    <strong>AI Recommendations</strong>
+                    <p class="muted">Generate actionable message and summary using Gemini Flash 3.</p>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="landing-pro-features">
+        <article class="panel">
+            <h3>Designed for Daily Operations</h3>
+            <div class="landing-feature-grid">
+                <div class="list-item">
+                    <strong>Role-based dashboards</strong>
+                    <p class="muted">Separate admin and user views for cleaner operations.</p>
+                </div>
+                <div class="list-item">
+                    <strong>Feeding event logs</strong>
+                    <p class="muted">Capture source, target grams, actual grams, and result status.</p>
+                </div>
+                <div class="list-item">
+                    <strong>Alert visibility</strong>
+                    <p class="muted">Detect missed feedings and issues with clear alert severity.</p>
+                </div>
+            </div>
+        </article>
+    </section>
+</div>
+{% endblock %}

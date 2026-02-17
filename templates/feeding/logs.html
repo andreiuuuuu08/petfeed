@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Feeding Logs | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Feeding Logs</h1>
+            <p>Review historical feed events and outcomes.</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        {% if logs %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Pet</th>
+                            <th>Source</th>
+                            <th>Target</th>
+                            <th>Actual</th>
+                            <th>Result</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ log.pet.name }}</td>
+                                <td>{{ log.get_source_display }}</td>
+                                <td>{{ log.target_grams }}g</td>
+                                <td>{{ log.actual_grams }}g</td>
+                                <td>
+                                    <span class="badge {% if log.result == 'success' %}badge--success{% elif log.result == 'blocked' %}badge--warning{% else %}badge--danger{% endif %}">
+                                        {{ log.get_result_display }}
+                                    </span>
+                                </td>
+                                <td>{{ log.message|default:"-" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">No feeding logs found.</div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

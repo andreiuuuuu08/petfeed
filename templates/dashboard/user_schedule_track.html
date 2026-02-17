@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Track | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Schedule Track</h1>
+            <p>Track upcoming feed windows and compare with recent execution logs.</p>
+        </div>
+        <span class="chip">Now: {{ now_local|date:"M d, Y H:i" }}</span>
+    </header>
+
+    <section class="panel">
+        <h3>{% if editing_schedule %}Edit Schedule{% else %}Create Schedule{% endif %}</h3>
+        {% if schedule_form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in schedule_form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <form method="post" class="stack">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="{% if editing_schedule %}update{% else %}create{% endif %}">
+            {% if editing_schedule %}
+                <input type="hidden" name="schedule_id" value="{{ editing_schedule.id }}">
+            {% endif %}
+            <div class="form-grid">
+                {% for field in schedule_form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="help-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="errorlist">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn">{% if editing_schedule %}Update Schedule{% else %}Create Schedule{% endif %}</button>
+                {% if editing_schedule %}
+                    <a href="{% url 'user-schedule-track' %}" class="btn btn--ghost">Cancel Edit</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="grid-2">
+        <article class="panel">
+            <h3>Upcoming Schedule Timeline</h3>
+            {% if tracked_schedules %}
+                <div class="timeline">
+                    {% for item in tracked_schedules %}
+                        <div class="timeline-item">
+                            <div class="timeline-item__dot"></div>
+                            <div class="timeline-item__content">
+                                <div class="actions" style="justify-content: space-between;">
+                                    <strong>{{ item.schedule.pet.name }}</strong>
+                                    <span class="badge badge--success">{{ item.schedule.grams }}g</span>
+                                </div>
+                                <p class="muted" style="margin: 0.35rem 0 0;">
+                                    Time: {{ item.schedule.time_of_day|time:"H:i" }} |
+                                    Next run: {{ item.next_run|date:"M d, H:i" }}
+                                </p>
+                                <p class="muted" style="margin: 0.25rem 0 0;">
+                                    ETA: {{ item.minutes_until }} minute{{ item.minutes_until|pluralize }}
+                                    ({{ item.hours_until }}h)
+                                </p>
+                                {% if item.can_manage %}
+                                    <div class="actions" style="margin-top: 0.6rem;">
+                                        <a href="{% url 'user-schedule-track' %}?edit={{ item.schedule.id }}" class="btn btn--small btn--ghost">Edit</a>
+                                        <form method="post" class="inline-form" onsubmit="return confirm('Delete this schedule?')">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="form_type" value="delete">
+                                            <input type="hidden" name="schedule_id" value="{{ item.schedule.id }}">
+                                            <button type="submit" class="btn btn--small btn--danger">Delete</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">No active schedules available.</div>
+            {% endif %}
+        </article>
+
+        <article class="panel">
+            <h3>Recent Schedule Logs</h3>
+            {% if recent_logs %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Pet</th>
+                                <th>Source</th>
+                                <th>Target</th>
+                                <th>Actual</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.created_at|date:"M d, H:i" }}</td>
+                                    <td>{{ log.pet.name }}</td>
+                                    <td>{{ log.get_source_display }}</td>
+                                    <td>{{ log.target_grams }}g</td>
+                                    <td>{{ log.actual_grams }}g</td>
+                                    <td>
+                                        <span class="badge {% if log.result == 'success' %}badge--success{% elif log.result == 'blocked' %}badge--warning{% else %}badge--danger{% endif %}">
+                                            {{ log.get_result_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">No logs recorded yet.</div>
+            {% endif %}
+        </article>
+    </section>
+</section>
+{% endblock %}

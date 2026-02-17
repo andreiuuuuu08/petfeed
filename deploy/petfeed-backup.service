@@ -1,0 +1,11 @@
+﻿[Unit]
+Description=AI Pet Feeder SQLite Backup
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/aipetfeedsys/petfeed
+EnvironmentFile=/home/pi/aipetfeedsys/petfeed/.env
+ExecStart=/home/pi/aipetfeedsys/venv/bin/python manage.py backup_sqlite
+User=pi
+Group=pi

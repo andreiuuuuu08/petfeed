@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Pets | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Pets</h1>
+            <p>Add pets and maintain profile details used by scheduling and AI recommendations.</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        <h3>Add Pet</h3>
+        {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" class="stack">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="help-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="errorlist">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn">Save Pet</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h3>Registered Pets</h3>
+        {% if pets %}
+            <div class="pet-grid">
+                {% for pet in pets %}
+                    <article class="pet-card">
+                        {% if pet.photo %}
+                            <img src="{{ pet.photo.url }}" alt="{{ pet.name }}">
+                        {% endif %}
+                        <div>
+                            <strong>{{ pet.name }}</strong>
+                            <p class="muted" style="margin: 0.3rem 0 0;">
+                                {{ pet.get_pet_type_display }}{% if pet.breed %} | {{ pet.breed }}{% endif %}
+                            </p>
+                        </div>
+                        <div class="actions">
+                            <span class="badge badge--neutral">{{ pet.age_years }} years</span>
+                            <span class="badge badge--neutral">{{ pet.weight_kg }}kg</span>
+                            {% if pet.is_active %}
+                                <span class="badge badge--success">Active</span>
+                            {% else %}
+                                <span class="badge badge--warning">Inactive</span>
+                            {% endif %}
+                        </div>
+                        <div class="actions">
+                            <a href="{% url 'pet-edit' pet.id %}" class="btn btn--ghost btn--small">Edit Profile</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">No pets have been added yet.</div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

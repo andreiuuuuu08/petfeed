@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Alerts</h1>
+            <p>Track warnings, failures, and informational feeder events.</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        {% if alerts %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Message</th>
+                            <th>Read</th>
+                            <th>Channel Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                            <tr>
+                                <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ alert.type }}</td>
+                                <td>
+                                    <span class="badge {% if alert.severity == 'critical' %}badge--danger{% elif alert.severity == 'high' %}badge--warning{% else %}badge--neutral{% endif %}">
+                                        {{ alert.get_severity_display }}
+                                    </span>
+                                </td>
+                                <td>{{ alert.message }}</td>
+                                <td>
+                                    {% if alert.is_read %}
+                                        <span class="badge badge--success">Read</span>
+                                    {% else %}
+                                        <span class="badge badge--warning">Unread</span>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ alert.channel_status_json }}</code></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">No alerts are currently available.</div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

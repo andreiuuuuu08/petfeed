@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack" data-dashboard-snapshot="{{ dashboard_snapshot }}">
+    <header class="page-header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>System-wide overview for pets, schedules, logs, and AI insights.</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'pets' %}" class="btn btn--ghost">Manage Pets</a>
+            <a href="{% url 'schedules' %}" class="btn btn--ghost">Schedules</a>
+            <a href="{% url 'alerts' %}" class="btn btn--ghost">Alerts</a>
+        </div>
+    </header>
+
+    <section class="metrics-grid">
+        <article class="metric">
+            <p class="metric__label">Active Pets</p>
+            <p class="metric__value">{{ metrics.active_pets }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Active Schedules</p>
+            <p class="metric__value">{{ metrics.active_schedules }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Feeds (24h)</p>
+            <p class="metric__value">{{ metrics.feeds_24h }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Success Rate (24h)</p>
+            <p class="metric__value">{{ metrics.success_rate_24h }}%</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Blocked (24h)</p>
+            <p class="metric__value">{{ metrics.blocked_24h }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Failed (24h)</p>
+            <p class="metric__value">{{ metrics.failed_24h }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Unread Alerts</p>
+            <p class="metric__value">{{ metrics.unread_alerts }}</p>
+        </article>
+    </section>
+
+    <section class="grid-2">
+        <article class="panel">
+            <h3>Active Pets</h3>
+            {% if pets %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Breed</th>
+                                <th>Age</th>
+                                <th>Weight</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pet in pets %}
+                                <tr>
+                                    <td>{{ pet.name }}</td>
+                                    <td>{{ pet.get_pet_type_display }}</td>
+                                    <td>{{ pet.breed|default:"-" }}</td>
+                                    <td>{{ pet.age_years }} yr</td>
+                                    <td>{{ pet.weight_kg }} kg</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">No active pets found.</div>
+            {% endif %}
+        </article>
+
+        <article class="panel">
+            <h3>Recent Schedules</h3>
+            {% if schedules %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pet</th>
+                                <th>Time</th>
+                                <th>Grams</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for schedule in schedules %}
+                                <tr>
+                                    <td>{{ schedule.pet.name }}</td>
+                                    <td>{{ schedule.time_of_day|time:"H:i" }}</td>
+                                    <td>{{ schedule.grams }}g</td>
+                                    <td>
+                                        <span class="badge {% if schedule.is_active %}badge--success{% else %}badge--neutral{% endif %}">
+                                            {% if schedule.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">No schedules configured yet.</div>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="panel">
+        <h3>Recent Feeding Logs</h3>
+        {% if recent_logs %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Pet</th>
+                            <th>Source</th>
+                            <th>Target</th>
+                            <th>Actual</th>
+                            <th>Result</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ log.pet.name }}</td>
+                                <td>{{ log.get_source_display }}</td>
+                                <td>{{ log.target_grams }}g</td>
+                                <td>{{ log.actual_grams }}g</td>
+                                <td>
+                                    <span class="badge {% if log.result == 'success' %}badge--success{% elif log.result == 'blocked' %}badge--warning{% else %}badge--danger{% endif %}">
+                                        {{ log.get_result_display }}
+                                    </span>
+                                </td>
+                                <td>{{ log.message|default:"-" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">No feeding logs available.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h3>Recent AI Recommendations</h3>
+        {% if recent_recommendations %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Created</th>
+                            <th>Pet</th>
+                            <th>Daily Grams</th>
+                            <th>Model</th>
+                            <th>Adopted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in recent_recommendations %}
+                            <tr>
+                                <td>{{ rec.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ rec.pet.name }}</td>
+                                <td>{{ rec.daily_grams }}g</td>
+                                <td>{{ rec.model_used }}</td>
+                                <td>
+                                    {% if rec.adopted_at %}
+                                        <span class="badge badge--success">Yes</span>
+                                    {% else %}
+                                        <span class="badge badge--neutral">No</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">No recommendations generated yet.</div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

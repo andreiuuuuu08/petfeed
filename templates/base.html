@@ -1,0 +1,97 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PetFeed{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="page-glow page-glow--one"></div>
+    <div class="page-glow page-glow--two"></div>
+
+    <header class="topbar">
+        <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" class="brand">
+            <span class="brand__mark">PF</span>
+            <span class="brand__copy">
+                <strong>PetFeed</strong>
+                <small>Smart Feeding Control</small>
+            </span>
+        </a>
+
+        {% if user.is_authenticated %}
+            <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-menu-toggle>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        {% endif %}
+
+        <nav class="topbar-actions">
+            {% if user.is_authenticated %}
+                <span class="chip">{{ user.username }}</span>
+                <form method="post" action="{% url 'logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">Logout</button>
+                </form>
+            {% else %}
+                <a class="link-muted" href="{% url 'login' %}">Login</a>
+                <a class="btn btn--small" href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% block layout %}
+        <div class="app-layout">
+            <aside class="sidebar" data-sidebar>
+                {% if user.is_authenticated %}
+                    <p class="sidebar__caption">Navigation</p>
+
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin-dashboard' %}" class="sidebar__link">Dashboard</a>
+                        <a href="{% url 'pets' %}" class="sidebar__link">Pets</a>
+                        <a href="{% url 'schedules' %}" class="sidebar__link">Schedules</a>
+                        <a href="{% url 'logs' %}" class="sidebar__link">Feeding Logs</a>
+                        <a href="{% url 'alerts' %}" class="sidebar__link">Alerts</a>
+                        <a href="{% url 'recommendations' %}" class="sidebar__link">AI Recommendations</a>
+                        <a href="{% url 'manage-users' %}" class="sidebar__link">Manage Users</a>
+                        <a href="{% url 'calibration-settings' %}" class="sidebar__link">Calibration</a>
+                    {% else %}
+                        <a href="{% url 'user-dashboard' %}" class="sidebar__link">My Feed Status</a>
+                        <a href="{% url 'user-ai-recommendations' %}" class="sidebar__link">AI Recommendations</a>
+                        <a href="{% url 'user-pet-avatars' %}" class="sidebar__link">Pet Avatars</a>
+                        <a href="{% url 'user-schedule-track' %}" class="sidebar__link">Schedule Track</a>
+                        <a href="{% url 'user-profile-settings' %}" class="sidebar__link">Profile &amp; Settings</a>
+                    {% endif %}
+                {% else %}
+                    <p class="sidebar__caption">Get Started</p>
+                    <a href="{% url 'login' %}" class="sidebar__link">Login</a>
+                    <a href="{% url 'register' %}" class="sidebar__link">Register</a>
+                {% endif %}
+            </aside>
+
+            <main class="content">
+                {% if messages %}
+                    <section class="stack">
+                        {% for message in messages %}
+                            <div class="alert {% if message.tags %}alert--{{ message.tags }}{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    {% endblock %}
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

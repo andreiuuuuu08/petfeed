@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>User Dashboard</h1>
+            <p>Monitor your recent feed activity and feeder status.</p>
+        </div>
+    </header>
+
+    <section class="grid-2">
+        <article class="panel">
+            <h3>Quick Access</h3>
+            <div class="quick-links">
+                <a href="{% url 'user-ai-recommendations' %}" class="quick-link-card">
+                    <strong>AI Recommendation</strong>
+                    <p class="muted">Review suggested daily feeding plans.</p>
+                </a>
+                <a href="{% url 'user-pet-avatars' %}" class="quick-link-card">
+                    <strong>Pet Avatar</strong>
+                    <p class="muted">See your pet photos and profile cards.</p>
+                </a>
+                <a href="{% url 'user-schedule-track' %}" class="quick-link-card">
+                    <strong>Schedule Track</strong>
+                    <p class="muted">Track upcoming feeding schedules.</p>
+                </a>
+                <a href="{% url 'user-profile-settings' %}" class="quick-link-card">
+                    <strong>Profile &amp; Settings</strong>
+                    <p class="muted">Update account picture and preferences.</p>
+                </a>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h3>Recent Recommendations</h3>
+            {% if recent_recommendations %}
+                <div class="card-list">
+                    {% for recommendation in recent_recommendations %}
+                        <div class="list-item">
+                            <div class="actions" style="justify-content: space-between;">
+                                <strong>{{ recommendation.pet.name }}</strong>
+                                <span class="badge badge--neutral">{{ recommendation.model_used }}</span>
+                            </div>
+                            <p class="muted" style="margin: 0.45rem 0 0;">
+                                {{ recommendation.daily_grams }}g/day at {{ recommendation.suggested_times_json|join:", " }}
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">No AI recommendations yet.</div>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="metrics-grid">
+        <article class="metric">
+            <p class="metric__label">Feed Events (24h)</p>
+            <p class="metric__value">{{ metrics.feeds_24h }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Success Rate</p>
+            <p class="metric__value">{{ metrics.success_rate_24h }}%</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Unread Alerts</p>
+            <p class="metric__value">{{ metrics.active_alerts }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Latest Event</p>
+            <p class="metric__value" style="font-size: 1rem;">{{ metrics.latest_event }}</p>
+        </article>
+    </section>
+
+    <section class="grid-2">
+        <article class="panel">
+            <h3>Recent Feeding Logs</h3>
+            {% if recent_logs %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Pet</th>
+                                <th>Source</th>
+                                <th>Target</th>
+                                <th>Actual</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                                    <td>{{ log.pet.name }}</td>
+                                    <td>{{ log.get_source_display }}</td>
+                                    <td>{{ log.target_grams }}g</td>
+                                    <td>{{ log.actual_grams }}g</td>
+                                    <td>
+                                        <span class="badge {% if log.result == 'success' %}badge--success{% elif log.result == 'blocked' %}badge--warning{% else %}badge--danger{% endif %}">
+                                            {{ log.get_result_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">No feeding logs available yet.</div>
+            {% endif %}
+        </article>
+
+        <article class="panel">
+            <h3>Recent Alerts</h3>
+            {% if recent_alerts %}
+                <div class="card-list">
+                    {% for alert in recent_alerts %}
+                        <div class="list-item">
+                            <div class="actions" style="justify-content: space-between;">
+                                <span class="badge {% if alert.severity == 'critical' %}badge--danger{% elif alert.severity == 'high' %}badge--warning{% else %}badge--neutral{% endif %}">
+                                    {{ alert.get_severity_display }}
+                                </span>
+                                <small class="muted">{{ alert.created_at|date:"M d, H:i" }}</small>
+                            </div>
+                            <p style="margin: 0.6rem 0 0;">{{ alert.message }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">No alerts right now.</div>
+            {% endif %}
+        </article>
+    </section>
+
+    <article class="panel">
+        <h3>Current Device Status</h3>
+        <pre>{{ device_status_pretty }}</pre>
+    </article>
+</section>
+{% endblock %}

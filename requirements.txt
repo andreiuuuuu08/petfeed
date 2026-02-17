@@ -1,0 +1,8 @@
+﻿Django>=6.0,<6.1
+apscheduler>=3.11,<3.12
+django-apscheduler>=0.7,<0.8
+numpy>=2.4,<2.5
+twilio>=9.10,<10
+pillow>=12.1,<13
+python-dotenv>=1.2,<2
+RPi.GPIO>=0.7,<0.8; platform_system=="Linux"

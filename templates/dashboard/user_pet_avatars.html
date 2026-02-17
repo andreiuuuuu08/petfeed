@@ -1,0 +1,108 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Pet Avatar | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Pet Avatar</h1>
+            <p>Add, edit, and manage your own pet profiles with photos and quick actions.</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        <h3>{% if editing_pet %}Edit Pet{% else %}Add Pet{% endif %}</h3>
+        {% if pet_form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in pet_form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" class="stack">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="{% if editing_pet %}edit{% else %}add{% endif %}">
+            {% if editing_pet %}
+                <input type="hidden" name="pet_id" value="{{ editing_pet.id }}">
+            {% endif %}
+            <div class="form-grid">
+                {% for field in pet_form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="help-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="errorlist">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn">{% if editing_pet %}Save Changes{% else %}Add Pet{% endif %}</button>
+                {% if editing_pet %}
+                    <a href="{% url 'user-pet-avatars' %}" class="btn btn--ghost">Cancel Edit</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="avatar-grid">
+        {% for card in pet_cards %}
+            <article class="avatar-card">
+                <div class="avatar-header">
+                    {% if card.pet.photo %}
+                        <img src="{{ card.pet.photo.url }}" alt="{{ card.pet.name }}" class="avatar-image">
+                    {% else %}
+                        <div class="avatar-fallback">{{ card.pet.name|first|upper }}</div>
+                    {% endif %}
+                    <div>
+                        <h3>{{ card.pet.name }}</h3>
+                        <p class="muted" style="margin: 0.25rem 0 0;">
+                            {{ card.pet.get_pet_type_display }}{% if card.pet.breed %} | {{ card.pet.breed }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <span class="badge badge--neutral">{{ card.pet.age_years }} years</span>
+                    <span class="badge badge--neutral">{{ card.pet.weight_kg }}kg</span>
+                    <span class="badge badge--success">{{ card.active_schedule_count }} active schedule{{ card.active_schedule_count|pluralize }}</span>
+                    <span class="badge badge--warning">{{ card.recommendation_count }} AI recommendation{{ card.recommendation_count|pluralize }}</span>
+                </div>
+
+                {% if card.latest_log %}
+                    <div class="list-item">
+                        <strong>Latest Feeding</strong>
+                        <p class="muted" style="margin: 0.35rem 0 0;">
+                            {{ card.latest_log.created_at|date:"M d, Y H:i" }} |
+                            {{ card.latest_log.actual_grams }}g |
+                            {{ card.latest_log.get_result_display }}
+                        </p>
+                    </div>
+                {% else %}
+                    <div class="empty-state">No feeding log for this pet yet.</div>
+                {% endif %}
+
+                <div class="actions">
+                    <a href="{% url 'user-pet-avatars' %}?edit={{ card.pet.id }}" class="btn btn--small btn--ghost">Edit Pet</a>
+                    <form method="post" class="inline-form" onsubmit="return confirm('Delete {{ card.pet.name }} profile?')">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="delete">
+                        <input type="hidden" name="pet_id" value="{{ card.pet.id }}">
+                        <button type="submit" class="btn btn--danger btn--small">Delete Pet</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">No pets yet. Add your first pet profile using the form above.</div>
+        {% endfor %}
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Pet Profile | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Edit Pet Profile</h1>
+            <p>Update profile details for <strong>{{ pet.name }}</strong>.</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'pets' %}" class="btn btn--ghost">Back to Pets</a>
+        </div>
+    </header>
+
+    <section class="grid-2">
+        <article class="panel">
+            <h3>Current Profile</h3>
+            <div class="pet-card">
+                {% if pet.photo %}
+                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}">
+                {% endif %}
+                <div>
+                    <strong>{{ pet.name }}</strong>
+                    <p class="muted" style="margin: 0.35rem 0 0;">
+                        {{ pet.get_pet_type_display }}{% if pet.breed %} | {{ pet.breed }}{% endif %}
+                    </p>
+                </div>
+                <div class="actions">
+                    <span class="badge badge--neutral">{{ pet.age_years }} years</span>
+                    <span class="badge badge--neutral">{{ pet.weight_kg }}kg</span>
+                    {% if pet.is_active %}
+                        <span class="badge badge--success">Active</span>
+                    {% else %}
+                        <span class="badge badge--warning">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h3>Edit Profile Form</h3>
+            {% if form.non_field_errors %}
+                <ul class="errorlist">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data" class="stack">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="update">
+                <div class="form-grid">
+                    {% for field in form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="help-text">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                                <ul class="errorlist">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn">Save Changes</button>
+                    <a href="{% url 'pets' %}" class="btn btn--ghost">Cancel</a>
+                </div>
+            </form>
+
+            <hr class="section-separator">
+
+            <h3>Delete Pet Profile</h3>
+            <p class="muted">This action permanently removes the pet profile and related records.</p>
+            {% if delete_error %}
+                <ul class="errorlist">
+                    <li>{{ delete_error }}</li>
+                </ul>
+            {% endif %}
+            <form method="post" class="stack">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="delete">
+                <div class="field">
+                    <label for="confirm_pet_name">Type <strong>{{ pet.name }}</strong> to confirm</label>
+                    <input
+                        type="text"
+                        id="confirm_pet_name"
+                        name="confirm_pet_name"
+                        placeholder="Enter exact pet name"
+                        required
+                    >
+                </div>
+                <div class="field">
+                    <label>
+                        <input type="checkbox" name="confirm_delete" required>
+                        I understand this deletion cannot be undone.
+                    </label>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn--danger">Delete Pet Profile</button>
+                </div>
+            </form>
+        </article>
+    </section>
+</section>
+{% endblock %}

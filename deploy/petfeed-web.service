@@ -1,0 +1,15 @@
+﻿[Unit]
+Description=AI Pet Feeder Django Web
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/aipetfeedsys/petfeed
+EnvironmentFile=/home/pi/aipetfeedsys/petfeed/.env
+ExecStart=/home/pi/aipetfeedsys/venv/bin/python manage.py runserver 0.0.0.0:8000
+Restart=always
+User=pi
+Group=pi
+
+[Install]
+WantedBy=multi-user.target

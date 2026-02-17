@@ -1,0 +1,15 @@
+﻿[Unit]
+Description=AI Pet Feeder Scheduler
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/aipetfeedsys/petfeed
+EnvironmentFile=/home/pi/aipetfeedsys/petfeed/.env
+ExecStart=/home/pi/aipetfeedsys/venv/bin/python manage.py run_scheduler
+Restart=always
+User=pi
+Group=pi
+
+[Install]
+WantedBy=multi-user.target

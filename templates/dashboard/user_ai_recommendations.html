@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}AI Recommendation | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>AI Recommendation</h1>
+            <p>View AI-generated feeding plans and adoption status.</p>
+        </div>
+    </header>
+
+    <section class="metrics-grid">
+        <article class="metric">
+            <p class="metric__label">Total Recommendations</p>
+            <p class="metric__value">{{ stats.total }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Adopted</p>
+            <p class="metric__value">{{ stats.adopted }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Pending</p>
+            <p class="metric__value">{{ stats.pending }}</p>
+        </article>
+        <article class="metric">
+            <p class="metric__label">Average Daily Grams</p>
+            <p class="metric__value">{{ stats.avg_daily_grams }}g</p>
+        </article>
+    </section>
+
+    <section class="panel">
+        <h3>Talk to AI</h3>
+        {% if active_pets %}
+            <form method="post" class="stack">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="pet_id">Pet</label>
+                        <select name="pet_id" id="pet_id" required>
+                            <option value="">Select pet</option>
+                            {% for pet in active_pets %}
+                                <option value="{{ pet.id }}">{{ pet.name }} ({{ pet.get_pet_type_display }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="user_message">Message to AI (optional)</label>
+                        <textarea id="user_message" name="user_message" placeholder="Example: My pet has been skipping morning meals. Adjust the schedule."></textarea>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn">Generate Recommendation</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="empty-state">
+                Add a pet in <a href="{% url 'user-pet-avatars' %}">Pet Avatars</a> to start generating AI recommendations.
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h3>Recommendation History</h3>
+        {% if recommendations %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Created</th>
+                            <th>Pet</th>
+                            <th>Daily Grams</th>
+                            <th>Suggested Times</th>
+                            <th>Model</th>
+                            <th>Status</th>
+                            <th>Your Message</th>
+                            <th>AI Message</th>
+                            <th>AI Summary</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recommendation in recommendations %}
+                            <tr>
+                                <td>{{ recommendation.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ recommendation.pet.name }}</td>
+                                <td>{{ recommendation.daily_grams }}g</td>
+                                <td>{{ recommendation.suggested_times_json|join:", " }}</td>
+                                <td>{{ recommendation.model_used }}</td>
+                                <td>
+                                    {% if recommendation.adopted_at %}
+                                        <span class="badge badge--success">Adopted</span>
+                                    {% else %}
+                                        <span class="badge badge--warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ recommendation.rationale_json.user_message|default:"-" }}</td>
+                                <td>{{ recommendation.generated_message|default:recommendation.rationale_json.message|default:"-" }}</td>
+                                <td>{{ recommendation.generated_summary|default:recommendation.rationale_json.summary|default:"-" }}</td>
+                                <td>
+                                    {% if recommendation.adopted_at %}
+                                        <span class="badge badge--success">Applied</span>
+                                    {% else %}
+                                        <form method="post" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="adopt">
+                                            <input type="hidden" name="recommendation_id" value="{{ recommendation.id }}">
+                                            <button type="submit" class="btn btn--small btn--warn">Apply Schedule</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">No recommendations available yet.</div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

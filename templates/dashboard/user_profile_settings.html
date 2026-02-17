@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Profile & Settings | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>Profile &amp; Settings</h1>
+            <p>Update your profile picture, account details, and user-level preferences.</p>
+        </div>
+    </header>
+
+    <section class="grid-2">
+        <article class="panel">
+            <h3>Profile Picture</h3>
+            <div class="profile-hero">
+                <div class="profile-avatar-wrap">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" class="profile-avatar" data-avatar-preview>
+                    {% else %}
+                        <div class="profile-avatar profile-avatar--fallback" id="profile-avatar-fallback">{{ user.username|first|upper }}</div>
+                        <img src="" alt="{{ user.username }}" class="profile-avatar is-hidden" data-avatar-preview>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    <p class="muted" style="margin: 0.35rem 0 0;">{{ user.email|default:"No email set" }}</p>
+                </div>
+            </div>
+
+            <div class="list-item" style="margin-top: 1rem;">
+                <strong>Current Settings</strong>
+                <p class="muted" style="margin: 0.35rem 0 0;">Nickname: {{ profile.nickname|default:"-" }}</p>
+                <p class="muted" style="margin: 0.35rem 0 0;">Phone: {{ profile.phone|default:"-" }}</p>
+                <p class="muted" style="margin: 0.35rem 0 0;">
+                    AI Lock: {% if profile.ai_locked %}Enabled{% else %}Disabled{% endif %}
+                </p>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h3>Edit Account</h3>
+            {% if account_form.non_field_errors %}
+                <ul class="errorlist">
+                    {% for error in account_form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if profile_form.non_field_errors %}
+                <ul class="errorlist">
+                    {% for error in profile_form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="stack">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="profile">
+
+                <div>
+                    <h4>Account Details</h4>
+                    <div class="form-grid">
+                        {% for field in account_form %}
+                            <div class="field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <ul class="errorlist">
+                                        {% for error in field.errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div>
+                    <h4>Profile Preferences</h4>
+                    <div class="form-grid">
+                        {% for field in profile_form %}
+                            <div class="field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="help-text">{{ field.help_text|safe }}</div>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <ul class="errorlist">
+                                        {% for error in field.errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn">Save Profile Settings</button>
+                </div>
+            </form>
+
+            <hr class="section-separator">
+
+            <h3>Change Password</h3>
+            {% if password_form.non_field_errors %}
+                <ul class="errorlist">
+                    {% for error in password_form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" class="stack">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="password">
+                <div class="form-grid">
+                    {% for field in password_form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="help-text">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                                <ul class="errorlist">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn--warn">Update Password</button>
+                </div>
+            </form>
+        </article>
+    </section>
+</section>
+{% endblock %}

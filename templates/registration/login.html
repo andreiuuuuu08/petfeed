@@ -1,0 +1,77 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Login | PetFeed{% endblock %}
+{% block body_class %}public-page{% endblock %}
+
+{% block layout %}
+<div class="public-layout">
+    <section class="public-auth-grid">
+        <article class="public-auth-intro panel">
+            <p class="public-kicker">Welcome Back</p>
+            <h1>Sign in to your PetFeed workspace.</h1>
+            <p>Access pet profiles, feeding schedules, activity logs, and AI recommendations in one dashboard.</p>
+
+            <div class="public-feature-list">
+                <div class="list-item">
+                    <strong>Centralized care</strong>
+                    <p class="muted">Monitor feeding history, alerts, and device status from a single place.</p>
+                </div>
+                <div class="list-item">
+                    <strong>Safer operations</strong>
+                    <p class="muted">Use guided schedules and AI summaries to avoid missed feedings.</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="public-auth-card panel">
+            <h2>Login</h2>
+            <p class="muted">Enter your account credentials.</p>
+
+            {% if form.non_field_errors %}
+                <ul class="errorlist">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" class="stack">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <input
+                        type="text"
+                        name="{{ form.username.html_name }}"
+                        id="{{ form.username.id_for_label }}"
+                        value="{{ form.username.value|default:'' }}"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                    {% for error in form.username.errors %}
+                        <ul class="errorlist"><li>{{ error }}</li></ul>
+                    {% endfor %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <input
+                        type="password"
+                        name="{{ form.password.html_name }}"
+                        id="{{ form.password.id_for_label }}"
+                        autocomplete="current-password"
+                        required
+                    >
+                    {% for error in form.password.errors %}
+                        <ul class="errorlist"><li>{{ error }}</li></ul>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn">Login</button>
+            </form>
+
+            <p class="muted">No account yet? <a class="link-muted" href="{% url 'register' %}">Register here</a>.</p>
+        </article>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}AI Recommendations | PetFeed{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <header class="page-header">
+        <div>
+            <h1>AI Recommendations</h1>
+            <p>Generate recommendations on demand and apply the recommended action to update schedules directly.</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        <h3>Generate Recommendation</h3>
+        <form method="post" action="{% url 'recommendations-generate-action' %}" class="actions">
+            {% csrf_token %}
+            <div class="field" style="min-width: 240px;">
+                <label for="pet_id">Pet</label>
+                <select name="pet_id" id="pet_id" required>
+                    <option value="">Select pet</option>
+                    {% for pet in active_pets %}
+                        <option value="{{ pet.id }}">{{ pet.name }} ({{ pet.get_pet_type_display }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn">Generate</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        {% if recommendations %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Created</th>
+                            <th>Pet</th>
+                            <th>Daily Grams</th>
+                            <th>Suggested Times</th>
+                            <th>Model</th>
+                            <th>Adopted</th>
+                            <th>Message</th>
+                            <th>AI Summary</th>
+                            <th>Recommended Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recommendation in recommendations %}
+                            <tr>
+                                <td>{{ recommendation.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ recommendation.pet.name }}</td>
+                                <td>{{ recommendation.daily_grams }}g</td>
+                                <td>{{ recommendation.suggested_times_json|join:", " }}</td>
+                                <td>{{ recommendation.model_used }}</td>
+                                <td>
+                                    {% if recommendation.adopted_at %}
+                                        <span class="badge badge--success">Yes</span>
+                                    {% else %}
+                                        <span class="badge badge--neutral">No</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ recommendation.generated_message|default:recommendation.rationale_json.message|default:"-" }}</td>
+                                <td>{{ recommendation.generated_summary|default:recommendation.rationale_json.summary|default:"-" }}</td>
+                                <td>
+                                    {% if recommendation.adopted_at %}
+                                        <span class="badge badge--success">Applied</span>
+                                    {% else %}
+                                        <form method="post" action="{% url 'recommendations-adopt-action' %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="recommendation_id" value="{{ recommendation.id }}">
+                                            <button type="submit" class="btn btn--small btn--warn">Apply Schedule</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">No recommendations have been generated yet.</div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}
